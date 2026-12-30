@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>YTDL</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Oswald:wght@200..700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --yt-bg: #0f0f0f;
+      --yt-surface: #181818;
+      --yt-elevated: #212121;
+      --yt-chip: #272727;
+      --yt-hover: #3f3f3f;
+      --yt-border: #303030;
+      --yt-text: #f1f1f1;
+      --yt-text-secondary: #aaaaaa;
+      --yt-text-muted: #717171;
+      --yt-red: #ff0000;
+      --yt-red-hover: #cc0000;
+      --yt-blue: #3ea6ff;
+      --yt-green: #2ba640;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--yt-bg) !important;
+      color: var(--yt-text) !important;
+      font-family: "Google Sans", "Roboto", Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display, .yt-brand-text {
+      font-family: Oswald, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f0f0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f3f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555555;
+    }
+
+    .yt-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 14px;
+      height: 44px;
+      border-radius: 10px;
+      color: var(--yt-text-secondary);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      text-transform: uppercase;
+    }
+    .yt-nav-item:hover {
+      background-color: var(--yt-chip);
+      color: var(--yt-text);
+    }
+    .yt-nav-item.active {
+      background-color: var(--yt-chip);
+      color: var(--yt-text);
+      font-weight: 600;
+    }
+    .yt-nav-item svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .yt-btn-primary {
+      background-color: var(--yt-red);
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 9999px;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .yt-btn-primary:hover {
+      background-color: var(--yt-red-hover);
+    }
+    .yt-btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .yt-btn-secondary {
+      background-color: var(--yt-chip);
+      color: var(--yt-text);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .yt-btn-secondary:hover {
+      background-color: var(--yt-hover);
+    }
+
+    .yt-option-card {
+      background-color: #181818;
+      border: 1px solid #303030;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      text-align: left;
+    }
+    .yt-option-card:hover {
+      background-color: #212121;
+      border-color: #454545;
+    }
+    .yt-option-card.selected {
+      background-color: #262626;
+      border-color: #ff0000;
+      box-shadow: 0 0 0 1px rgba(255, 0, 0, 0.35);
+    }
+
+    .yt-field-input {
+      background: #121212;
+      color: #f1f1f1;
+      border: 1px solid #303030;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s ease;
+    }
+    .yt-field-input::placeholder {
+      color: #717171;
+    }
+    .yt-field-input:focus {
+      border-color: #3ea6ff;
+    }
+
+    .yt-progress-track {
+      background-color: #272727;
+      border-radius: 9999px;
+      overflow: hidden;
+      height: 6px;
+    }
+    .yt-progress-bar {
+      background-color: #ff0000;
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.25s linear;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @media (max-width: 767px) {
+      .desktop-sidebar {
+        display: none !important;
+      }
+      .mobile-bottom-nav {
+        display: flex !important;
+      }
+      main.app-main {
+        margin-left: 0 !important;
+        padding-bottom: 84px !important;
+      }
+    }
+    @media (min-width: 768px) {
+      .mobile-bottom-nav {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#0f0f0f] text-[#f1f1f1]">
+
+  <!-- TOP HEADER (Minimal YouTube Dark Bar) -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-[#212121] px-4 flex items-center justify-between">
+    <button type="button" data-nav="fetch" class="flex items-center gap-2 bg-transparent border-0 cursor-pointer p-1 text-[#f1f1f1]">
+      <svg viewBox="0 0 28 20" class="w-7 h-5 shrink-0" aria-hidden="true">
+        <path fill="#FF0000" d="M27.4 3.1a3.5 3.5 0 0 0-2.5-2.5C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9z"/>
+        <path fill="#FFFFFF" d="M11.2 14.3L18.5 10l-7.3-4.3v8.6z"/>
+      </svg>
+      <span class="yt-brand-text text-xl font-bold tracking-wide text-[#f1f1f1] uppercase">YTDL</span>
+    </button>
+  </header>
+
+  <!-- DESKTOP LEFT SIDEBAR (ONLY 2 TABS) -->
+  <aside class="desktop-sidebar fixed top-14 left-0 bottom-0 w-56 bg-[#0f0f0f] border-r border-[#212121] px-3 py-4 z-30 flex flex-col justify-between">
+    <nav class="space-y-1">
+      <button type="button" data-nav="fetch" class="yt-nav-item active">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+        </svg>
+        <span>Link</span>
+      </button>
+
+      <button type="button" data-nav="downloads" class="yt-nav-item">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 18v1H6v-1h11zm-.5-6.6l-.7-.7-3.8 3.7V4h-1v10.4l-3.8-3.8-.7.7 5 5 5-4.9z"/>
+        </svg>
+        <span class="flex-1 flex items-center justify-between">
+          <span>Downloads</span>
+          <span id="sidebarQueueBadge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-[#ff0000] text-white text-[11px] font-semibold flex items-center justify-center">0</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="px-3 text-[11px] text-[#717171] leading-relaxed tracking-wide uppercase">
+      <div>Video: <span class="text-[#f1f1f1]">MP4</span></div>
+      <div>Audio: <span class="text-[#f1f1f1]">MP3 / WAV / OGG</span></div>
+      <div>Thumbnail: <span class="text-[#f1f1f1]">PNG</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="app-main pt-14 ml-56 min-h-screen">
+    <div id="viewContainer" class="max-w-[780px] mx-auto px-4 sm:px-6 py-6 sm:py-10"></div>
+  </main>
+
+  <!-- MOBILE PORTRAIT BOTTOM NAVIGATION BAR (EXACTLY 2 TABS) -->
+  <nav class="mobile-bottom-nav hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0f0f0f]/95 backdrop-blur-md border-t border-[#272727] items-center justify-around px-4">
+    <button type="button" data-nav="fetch" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 flex-1 h-full bg-transparent border-0 text-[#f1f1f1] cursor-pointer">
+      <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
+        <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+      </svg>
+      <span class="text-[11px] font-medium tracking-wider uppercase">Link</span>
+    </button>
+
+    <button type="button" data-nav="downloads" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 flex-1 h-full bg-transparent border-0 text-[#aaaaaa] cursor-pointer">
+      <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
+        <path d="M17 18v1H6v-1h11zm-.5-6.6l-.7-.7-3.8 3.7V4h-1v10.4l-3.8-3.8-.7.7 5 5 5-4.9z"/>
+      </svg>
+      <span class="text-[11px] font-medium tracking-wider uppercase">Downloads</span>
+      <span id="mobileQueueBadge" class="hidden absolute top-1.5 left-[56%] min-w-[16px] h-4 px-1 rounded-full bg-[#ff0000] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+    </button>
+  </nav>
+
+  <!-- FETCHED VIDEO DOWNLOAD SHEET MODAL -->
+  <div id="downloadSheetModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg max-h-[92vh] flex flex-col bg-[#212121] border border-[#303030] rounded-t-2xl sm:rounded-2xl overflow-hidden animate-slide-up">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#303030] shrink-0">
+        <h3 class="text-base font-bold uppercase tracking-wider text-[#f1f1f1] m-0">Download Options</h3>
+        <button id="closeDownloadSheetBtn" type="button" aria-label="Close" class="w-8 h-8 rounded-full hover:bg-[#3f3f3f] text-[#aaaaaa] hover:text-[#f1f1f1] flex items-center justify-center bg-transparent border-0 cursor-pointer">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="downloadSheetBody" class="p-4 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- SAVE LOCATIONS MODAL (Separate auto-save folders for Videos, Audio, Images) -->
+  <div id="foldersModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md max-h-[90vh] flex flex-col bg-[#212121] border border-[#303030] rounded-t-2xl sm:rounded-2xl overflow-hidden animate-slide-up">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#303030] shrink-0">
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#ff0000]" fill="currentColor">
+            <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+          </svg>
+          <h3 class="text-base font-bold uppercase tracking-wider text-[#f1f1f1] m-0">Save Locations</h3>
+        </div>
+        <button id="closeFoldersModalBtn" type="button" aria-label="Close" class="w-8 h-8 rounded-full hover:bg-[#3f3f3f] text-[#aaaaaa] hover:text-[#f1f1f1] flex items-center justify-center bg-transparent border-0 cursor-pointer">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="foldersModalBody" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:max-w-sm z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // FORMAT & QUALITY SPECS (Video MP4; Audio MP3/WAV/OGG; Thumbnail PNG)
+      // ============================================================
+      const VIDEO_FORMAT = 'MP4';
+      const AUDIO_FORMATS = ['MP3', 'WAV', 'OGG'];
+      const THUMB_FORMAT = 'PNG';
+
+      const VIDEO_QUALITIES = [
+        { id: '2160p', label: '2160p', tag: '4K Ultra HD', fps: '60fps', sizePerMinMB: 92 },
+        { id: '1440p', label: '1440p', tag: '2K QHD', fps: '60fps', sizePerMinMB: 48 },
+        { id: '1080p', label: '1080p', tag: 'Full HD', fps: '60fps', sizePerMinMB: 24 },
+        { id: '720p', label: '720p', tag: 'HD', fps: '30fps', sizePerMinMB: 13 },
+        { id: '480p', label: '480p', tag: 'SD', fps: '30fps', sizePerMinMB: 7.5 },
+        { id: '360p', label: '360p', tag: 'Data Saver', fps: '30fps', sizePerMinMB: 4.2 }
+      ];
+
+      const AUDIO_QUALITIES_BY_FORMAT = {
+        MP3: [
+          { id: '320 kbps', label: '320 kbps', tag: 'Highest Quality', sizePerMinMB: 2.4 },
+          { id: '256 kbps', label: '256 kbps', tag: 'High Quality', sizePerMinMB: 1.9 },
+          { id: '192 kbps', label: '192 kbps', tag: 'Balanced', sizePerMinMB: 1.45 },
+          { id: '128 kbps', label: '128 kbps', tag: 'Standard', sizePerMinMB: 0.96 }
+        ],
+        WAV: [
+          { id: '24-bit / 48 kHz', label: '24-bit / 48 kHz', tag: 'Studio Hi-Res', sizePerMinMB: 17.2 },
+          { id: '16-bit / 44.1 kHz', label: '16-bit / 44.1 kHz', tag: 'Uncompressed CD', sizePerMinMB: 10.6 }
+        ],
+        OGG: [
+          { id: '320 kbps (q9)', label: '320 kbps (q9)', tag: 'Highest Quality', sizePerMinMB: 2.1 },
+          { id: '224 kbps (q7)', label: '224 kbps (q7)', tag: 'High Quality', sizePerMinMB: 1.5 },
+          { id: '160 kbps (q5)', label: '160 kbps (q5)', tag: 'Balanced', sizePerMinMB: 1.1 },
+          { id: '96 kbps (q2)', label: '96 kbps (q2)', tag: 'Small Size', sizePerMinMB: 0.68 }
+        ]
+      };
+
+      const THUMB_QUALITIES = [
+        { id: 'maxresdefault', label: '1280×720', tag: 'MaxRes HD', estMB: 1.4 },
+        { id: 'sddefault', label: '640×480', tag: 'Standard', estMB: 0.48 },
+        { id: 'hqdefault', label: '480×360', tag: 'High', estMB: 0.26 },
+        { id: 'mqdefault', label: '320×180', tag: 'Medium', estMB: 0.12 },
+        { id: 'default', label: '120×90', tag: 'Default', estMB: 0.03 }
+      ];
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      const STORAGE_KEY = 'yt_dark_dl_en_v4';
+
+      const defaultState = {
+        currentTab: 'fetch',       // 'fetch' | 'downloads'
+        downloadsSubTab: 'queue',  // 'queue' | 'completed'
+        downloadsTypeFilter: 'all', // 'all' | 'video' | 'audio' | 'thumbnail'
+        isFetching: false,
+        urlInput: '',
+        activeVideo: null,
+        draftMode: 'video',        // 'video' | 'audio' | 'thumbnail'
+        draftVideoQuality: '1080p',
+        draftAudioFormat: 'MP3',
+        draftAudioQuality: '320 kbps',
+        draftThumbQuality: 'maxresdefault',
+        draftFileName: '',
+        draftArtist: '',
+        savePaths: {
+          video: 'Downloads/YouTube/Videos',
+          audio: 'Downloads/YouTube/Audio',
+          thumbnail: 'Downloads/YouTube/Images'
+        },
+        downloads: []
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            savePaths: { ...defaultState.savePaths, ...(parsed.savePaths || {}) },
+            downloads: Array.isArray(parsed.downloads) ? parsed.downloads : []
+          };
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      const state = loadState();
+      let downloadTickTimer = null;
+      const directoryHandles = { video: null, audio: null, thumbnail: null };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            downloads: state.downloads,
+            savePaths: state.savePaths
+          }));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // ============================================================
+      // HELPERS
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeFileName(name) {
+        return String(name || '')
+          .replace(/[\\/:*?"<>|]/g, '_')
+          .trim() || 'youtube_file';
+      }
+
+      function extractYouTubeId(input) {
+        if (!input) return null;
+        const text = input.trim();
+        const patterns = [
+          /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
+          /^([A-Za-z0-9_-]{11})$/
+        ];
+        for (const re of patterns) {
+          const m = text.match(re);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      }
+
+      function formatSize(mb) {
+        if (mb >= 1024) return (mb / 1024).toFixed(2) + ' GB';
+        if (mb < 0.1) return Math.max(1, Math.round(mb * 1024)) + ' KB';
+        return mb.toFixed(1) + ' MB';
+      }
+
+      function getCurrentExtension() {
+        if (state.draftMode === 'video') return 'mp4';
+        if (state.draftMode === 'audio') return state.draftAudioFormat.toLowerCase();
+        return 'png';
+      }
+
+      function estimateSizeMB(durationMin, mode, audioFormat, videoQualityId, audioQualityId, thumbQualityId) {
+        if (mode === 'thumbnail') {
+          const tq = THUMB_QUALITIES.find(x => x.id === thumbQualityId) || THUMB_QUALITIES[0];
+          return tq.estMB;
+        }
+        const dur = Math.max(0.05, durationMin || 6);
+        if (mode === 'video') {
+          const q = VIDEO_QUALITIES.find(x => x.id === videoQualityId) || VIDEO_QUALITIES[2];
+          return dur * q.sizePerMinMB;
+        }
+        const list = AUDIO_QUALITIES_BY_FORMAT[audioFormat] || AUDIO_QUALITIES_BY_FORMAT.MP3;
+        const q = list.find(x => x.id === audioQualityId) || list[0];
+        return dur * q.sizePerMinMB;
+      }
+
+      function getThumbnailUrl(ytId, qualityId = 'hqdefault') {
+        if (!ytId) return '';
+        return `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/${qualityId}.jpg`;
+      }
+
+      function makeThumbnailHtml(video, className = 'w-full aspect-video rounded-xl', qualityId = 'hqdefault', showDuration = true) {
+        const ytThumb = getThumbnailUrl(video.ytId, qualityId);
+        const fallbackThumb = getThumbnailUrl(video.ytId, 'hqdefault');
+        return `
+          <div class="relative overflow-hidden bg-[#181818] border border-[#272727] ${className}" style="background:linear-gradient(135deg,#2a1616 0%,#181818 55%,#0f0f0f 100%);">
+            ${ytThumb ? `<img src="${ytThumb}" alt="${escapeHtml(video.title)}" loading="lazy" class="w-full h-full object-cover" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${fallbackThumb}';}else{this.style.display='none';}" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none"></div>
+            ${showDuration ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white text-[11px] font-semibold tracking-wider">${escapeHtml(video.durationLabel || '06:00')}</span>` : ''}
+          </div>
+        `;
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const styles = {
+          info: 'bg-[#282828] border-[#3f3f3f] text-[#f1f1f1]',
+          success: 'bg-[#1c2b20] border-[#2ba640] text-[#f1f1f1]',
+          error: 'bg-[#361c1c] border-[#ff0000] text-[#f1f1f1]'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-sm tracking-wide flex items-center gap-2.5 animate-slide-up ${styles[type] || styles.info}`;
+        el.innerHTML = `
+          <span class="w-2 h-2 rounded-full shrink-0 ${type === 'success' ? 'bg-[#2ba640]' : type === 'error' ? 'bg-[#ff0000]' : 'bg-[#3ea6ff]'}"></span>
+          <span class="flex-1">${escapeHtml(message)}</span>
+        `;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 250);
+        }, 3000);
+      }
+
+      function updateNavAndBadges() {
+        document.querySelectorAll('.yt-nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === state.currentTab);
+        });
+        document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === state.currentTab;
+          btn.classList.toggle('text-[#f1f1f1]', active);
+          btn.classList.toggle('text-[#aaaaaa]', !active);
+        });
+
+        const queueCount = state.downloads.filter(d => d.status === 'downloading' || d.status === 'paused').length;
+        const sideBadge = document.getElementById('sidebarQueueBadge');
+        const mobBadge = document.getElementById('mobileQueueBadge');
+        if (sideBadge) {
+          sideBadge.textContent = String(queueCount);
+          sideBadge.classList.toggle('hidden', queueCount === 0);
+        }
+        if (mobBadge) {
+          mobBadge.textContent = String(queueCount);
+          mobBadge.classList.toggle('hidden', queueCount === 0);
+        }
+      }
+
+      async function fetchVideoMetadata(rawUrl) {
+        const ytId = extractYouTubeId(rawUrl);
+        if (!ytId) return null;
+        const canonicalUrl = `https://www.youtube.com/watch?v=${ytId}`;
+        const fallback = {
+          ytId,
+          url: canonicalUrl,
+          title: `YouTube Video (${ytId})`,
+          artist: 'YouTube Channel',
+          durationMin: 6.0,
+          durationLabel: '06:00',
+          metaResolved: false
+        };
+
+        const endpoints = [
+          `https://noembed.com/embed?url=${encodeURIComponent(canonicalUrl)}`,
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`
+        ];
+
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, { method: 'GET' });
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && (data.title || data.author_name)) {
+              return {
+                ytId,
+                url: canonicalUrl,
+                title: (data.title || fallback.title).trim(),
+                artist: (data.author_name || fallback.artist).trim(),
+                durationMin: 6.0,
+                durationLabel: '06:00',
+                metaResolved: true
+              };
+            }
+          } catch (_) {
+            // Try next public oEmbed endpoint or fallback gracefully
+          }
+        }
+        return fallback;
+      }
+
+      // ============================================================
+      // SAVE TO DEVICE & FOLDER PICKER HELPERS
+      // ============================================================
+      function getFolderLabel(type) {
+        return state.savePaths[type] || defaultState.savePaths[type];
+      }
+
+      async function pickFolderFor(type) {
+        if (typeof window.showDirectoryPicker === 'function') {
+          try {
+            const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            if (handle) {
+              directoryHandles[type] = handle;
+              state.savePaths[type] = handle.name;
+              saveState();
+              renderFoldersModalBody();
+              if (state.currentTab === 'downloads') renderView();
+              const sheet = document.getElementById('downloadSheetModal');
+              if (sheet && !sheet.classList.contains('hidden')) renderDownloadSheetBody();
+              showToast(`Folder linked: ${handle.name}`, 'success');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        showToast('Browser folder picker unavailable here — you can type the folder path manually.', 'info');
+      }
+
+      function triggerBrowserDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          URL.revokeObjectURL(url);
+        }, 400);
+      }
+
+      async function writeBlobToSelectedFolderOrBrowser(type, filename, blob) {
+        const handle = directoryHandles[type];
+        if (handle && typeof handle.getFileHandle === 'function') {
+          try {
+            const fileHandle = await handle.getFileHandle(filename, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            showToast(`Saved to ${handle.name}/${filename}`, 'success');
+            return true;
+          } catch (_) {
+            // Fall through to standard browser download
+          }
+        }
+        triggerBrowserDownload(blob, filename);
+        showToast(`Saved to device: ${filename}`, 'success');
+        return true;
+      }
+
+      async function fetchThumbnailAsPngBlob(thumbUrl) {
+        try {
+          const res = await fetch(thumbUrl, { mode: 'cors' });
+          if (!res.ok) return null;
+          const imgBlob = await res.blob();
+          const imgBitmap = await createImageBitmap(imgBlob);
+          const canvas = document.createElement('canvas');
+          canvas.width = imgBitmap.width;
+          canvas.height = imgBitmap.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(imgBitmap, 0, 0);
+          return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function saveItemToDevice(item) {
+        const filename = `${sanitizeFileName(item.fileName || item.title)}.${item.format.toLowerCase()}`;
+        if (item.mode === 'thumbnail' && item.thumbUrl) {
+          const pngBlob = await fetchThumbnailAsPngBlob(item.thumbUrl);
+          if (pngBlob) {
+            await writeBlobToSelectedFolderOrBrowser('thumbnail', filename, pngBlob);
+          } else {
+            showToast('Direct PNG save was blocked by image host — use the Open icon to save it.', 'info');
+          }
+          return;
+        }
+        showToast(`Target folder: ${getFolderLabel(item.mode)}/${filename} (direct video/audio streams require a backend)`, 'info');
+      }
+
+      // ============================================================
+      // SIMULATED DOWNLOAD ENGINE
+      // ============================================================
+      function ensureTicker() {
+        if (downloadTickTimer) return;
+        downloadTickTimer = setInterval(() => {
+          let anyActive = false;
+          let anyCompleted = false;
+          let changed = false;
+
+          for (const item of state.downloads) {
+            if (item.status === 'downloading') {
+              anyActive = true;
+              const speedFactor = item.mode === 'thumbnail' ? 36 : item.mode === 'audio' ? 17 : (item.quality === '2160p' ? 5.5 : item.quality === '1080p' ? 9.5 : 13);
+              item.progress = Math.min(100, item.progress + speedFactor * (0.7 + Math.random() * 0.6));
+              item.speedLabel = `${(speedFactor * 0.6 + Math.random() * 2.0).toFixed(1)} MB/s`;
+              changed = true;
+
+              if (item.progress >= 100) {
+                item.progress = 100;
+                item.status = 'completed';
+                item.speedLabel = 'Completed';
+                anyCompleted = true;
+                if (item.mode === 'thumbnail') {
+                  saveItemToDevice(item);
+                } else {
+                  showToast(`Completed: ${item.fileName}.${item.format.toLowerCase()}`, 'success');
+                }
+              }
+            }
+          }
+
+          if (changed) {
+            saveState();
+            updateNavAndBadges();
+            if (state.currentTab === 'downloads') {
+              if (anyCompleted) {
+                renderView();
+              } else {
+                patchProgressBars();
+              }
+            }
+          }
+
+          if (!anyActive && downloadTickTimer) {
+            clearInterval(downloadTickTimer);
+            downloadTickTimer = null;
+          }
+        }, 450);
+      }
+
+      function patchProgressBars() {
+        state.downloads.forEach(item => {
+          const bar = document.getElementById(`prog-bar-${item.uid}`);
+          const pct = document.getElementById(`prog-pct-${item.uid}`);
+          const spd = document.getElementById(`prog-spd-${item.uid}`);
+          if (bar) bar.style.width = `${item.progress.toFixed(0)}%`;
+          if (pct) pct.textContent = `${item.progress.toFixed(0)}%`;
+          if (spd) spd.textContent = item.speedLabel;
+        });
+      }
+
+      function startDownload(video, mode, qualityId, audioFormat, thumbQualityId, fileNameInput, artistInput) {
+        let format = VIDEO_FORMAT;
+        let qualityLabel = qualityId;
+
+        if (mode === 'audio') {
+          format = AUDIO_FORMATS.includes(audioFormat) ? audioFormat : 'MP3';
+        } else if (mode === 'thumbnail') {
+          format = THUMB_FORMAT; // Always PNG
+          const tq = THUMB_QUALITIES.find(x => x.id === thumbQualityId) || THUMB_QUALITIES[0];
+          qualityLabel = tq.label;
+        }
+
+        const cleanName = sanitizeFileName(fileNameInput || video.title);
+        const cleanArtist = String(artistInput || '').trim() || video.artist || 'Unknown Artist';
+        const sizeMB = estimateSizeMB(video.durationMin, mode, format, qualityId, qualityId, thumbQualityId);
+        const uid = 'dl-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+        state.downloads.unshift({
+          uid,
+          ytId: video.ytId,
+          url: video.url,
+          thumbUrl: mode === 'thumbnail' ? getThumbnailUrl(video.ytId, thumbQualityId) : getThumbnailUrl(video.ytId, 'hqdefault'),
+          title: cleanName,
+          fileName: cleanName,
+          artist: cleanArtist,
+          targetPath: getFolderLabel(mode),
+          durationLabel: video.durationLabel,
+          mode,
+          format,
+          quality: qualityLabel,
+          sizeMB,
+          coverArtEmbedded: mode === 'audio' && format === 'MP3',
+          progress: 6,
+          status: 'downloading',
+          speedLabel: 'Preparing...',
+          createdAt: Date.now()
+        });
+
+        saveState();
+        updateNavAndBadges();
+        ensureTicker();
+        showToast(`Added to Queue: ${cleanName}.${format.toLowerCase()}`, 'info');
+      }
+
+      // ============================================================
+      // RENDERERS
+      // ============================================================
+      function renderFetchView() {
+        return `
+          <div class="min-h-[68vh] flex flex-col items-center justify-center animate-fade-in">
+            <div class="w-full max-w-xl space-y-6">
+              <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center mb-1">
+                  <svg viewBox="0 0 28 20" class="w-14 h-10" aria-hidden="true">
+                    <path fill="#FF0000" d="M27.4 3.1a3.5 3.5 0 0 0-2.5-2.5C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9z"/>
+                    <path fill="#FFFFFF" d="M11.2 14.3L18.5 10l-7.3-4.3v8.6z"/>
+                  </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#f1f1f1] m-0">Paste YouTube Link</h1>
+                <p class="text-sm text-[#aaaaaa] tracking-wide m-0">Video always MP4 • Audio MP3, WAV, or OGG</p>
+              </div>
+
+              <!-- ONLY the URL Input Bar + Fetch Button -->
+              <form id="fetchUrlForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div class="flex-1 flex items-center h-12 rounded-full bg-[#121212] border border-[#303030] focus-within:border-[#3ea6ff] overflow-hidden px-1">
+                  <input
+                    id="mainUrlInput"
+                    type="text"
+                    inputmode="url"
+                    value="${escapeHtml(state.urlInput)}"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    class="flex-1 bg-transparent text-[#f1f1f1] placeholder-[#717171] text-sm sm:text-base px-4 outline-none border-0 min-w-0 tracking-wide"
+                  />
+                  <button
+                    id="pasteUrlBtn"
+                    type="button"
+                    title="Paste from clipboard"
+                    class="h-10 w-10 rounded-full flex items-center justify-center text-[#aaaaaa] hover:text-[#f1f1f1] hover:bg-[#272727] bg-transparent border-0 cursor-pointer shrink-0 transition-colors"
+                  >
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="9" y="9" width="11" height="11" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <button id="fetchSubmitBtn" type="submit" class="yt-btn-primary font-display h-12 px-8 text-base shrink-0" ${state.isFetching ? 'disabled style="opacity:0.7;cursor:wait;"' : ''}>
+                  ${state.isFetching ? 'Fetching...' : 'Fetch'}
+                </button>
+              </form>
+
+              <p class="text-center text-xs text-[#717171] tracking-wide m-0">
+                Preview interface: simulates downloading in-browser without a backend server.
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDownloadsView() {
+        const queueItems = state.downloads.filter(d => d.status === 'downloading' || d.status === 'paused');
+        const completedItems = state.downloads.filter(d => d.status === 'completed');
+        const isQueue = state.downloadsSubTab === 'queue';
+        const baseList = isQueue ? queueItems : completedItems;
+        const f = state.downloadsTypeFilter;
+
+        const counts = {
+          all: baseList.length,
+          video: baseList.filter(d => d.mode === 'video').length,
+          audio: baseList.filter(d => d.mode === 'audio').length,
+          thumbnail: baseList.filter(d => d.mode === 'thumbnail').length
+        };
+
+        const filteredList = f === 'all' ? baseList : baseList.filter(d => d.mode === f);
+
+        const filterDefs = [
+          { id: 'all', label: 'All' },
+          { id: 'video', label: 'Videos' },
+          { id: 'audio', label: 'Audio' },
+          { id: 'thumbnail', label: 'Images' }
+        ];
+
+        return `
+          <div class="space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between gap-3">
+              <h1 class="text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#f1f1f1] m-0">Downloads</h1>
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="open-folders" class="yt-btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#ff5a5a]" fill="currentColor">
+                    <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+                  </svg>
+                  <span>Save Folders</span>
+                </button>
+                ${!isQueue && completedItems.length > 0 ? `
+                  <button type="button" data-action="clear-completed" class="yt-btn-secondary text-xs py-1.5 px-3 text-[#ff6b6b]">Clear All</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- 2 Sub-tabs: Queue & Completed -->
+            <div class="grid grid-cols-2 gap-2 bg-[#181818] p-1 rounded-xl border border-[#272727]">
+              <button
+                type="button"
+                data-action="set-subtab"
+                data-subtab="queue"
+                class="h-10 rounded-lg text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 border-0 cursor-pointer transition-colors ${isQueue ? 'bg-[#272727] text-[#f1f1f1]' : 'bg-transparent text-[#aaaaaa] hover:text-[#f1f1f1]'}"
+              >
+                <span>Queue</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px] ${isQueue ? 'bg-[#ff0000] text-white' : 'bg-[#272727] text-[#aaaaaa]'}">${queueItems.length}</span>
+              </button>
+
+              <button
+                type="button"
+                data-action="set-subtab"
+                data-subtab="completed"
+                class="h-10 rounded-lg text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 border-0 cursor-pointer transition-colors ${!isQueue ? 'bg-[#272727] text-[#f1f1f1]' : 'bg-transparent text-[#aaaaaa] hover:text-[#f1f1f1]'}"
+              >
+                <span>Completed</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px] ${!isQueue ? 'bg-[#2ba640] text-white' : 'bg-[#272727] text-[#aaaaaa]'}">${completedItems.length}</span>
+              </button>
+            </div>
+
+            <!-- Category Filter Chips: All / Videos / Audio / Images -->
+            <div class="grid grid-cols-4 gap-1.5">
+              ${filterDefs.map(fd => `
+                <button
+                  type="button"
+                  data-action="set-type-filter"
+                  data-filter="${fd.id}"
+                  class="h-9 px-2 rounded-lg text-xs font-semibold tracking-wide border transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${f === fd.id ? 'bg-[#f1f1f1] text-[#0f0f0f] border-[#f1f1f1]' : 'bg-[#181818] text-[#aaaaaa] border-[#272727] hover:bg-[#272727] hover:text-[#f1f1f1]'}"
+                >
+                  <span>${fd.label}</span>
+                  <span class="text-[10px] opacity-75">${counts[fd.id]}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${isQueue ? renderQueueList(filteredList) : renderCompletedList(filteredList)}
+          </div>
+        `;
+      }
+
+      function renderQueueList(items) {
+        if (items.length === 0) {
+          return `
+            <div class="bg-[#181818] border border-[#272727] rounded-2xl p-10 text-center space-y-2">
+              <div class="w-12 h-12 rounded-full bg-[#272727] text-[#aaaaaa] mx-auto flex items-center justify-center">
+                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
+                  <path d="M17 18v1H6v-1h11zm-.5-6.6l-.7-.7-3.8 3.7V4h-1v10.4l-3.8-3.8-.7.7 5 5 5-4.9z"/>
+                </svg>
+              </div>
+              <div class="text-base font-semibold uppercase tracking-wide text-[#f1f1f1]">Queue is empty</div>
+              <div class="text-xs text-[#aaaaaa] tracking-wide">Paste a YouTube link and tap Fetch to start a download.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-3">
+            ${items.map(item => `
+              <div class="bg-[#181818] border border-[#272727] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row gap-3">
+                <div class="w-full sm:w-40 shrink-0">
+                  ${makeThumbnailHtml(item, 'w-full aspect-video rounded-xl', 'hqdefault', item.mode !== 'thumbnail')}
+                </div>
+                <div class="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded bg-[#272727] text-[#f1f1f1] text-[11px] font-bold tracking-wider">${escapeHtml(item.format)} • ${escapeHtml(item.quality)}</span>
+                      <span id="prog-spd-${item.uid}" class="text-xs text-[#aaaaaa] tracking-wide">${escapeHtml(item.speedLabel)}</span>
+                    </div>
+                    <h3 class="text-sm font-semibold text-[#f1f1f1] mt-1.5 m-0 truncate">${escapeHtml(item.fileName || item.title)}.${escapeHtml(item.format.toLowerCase())}</h3>
+                    <div class="text-xs text-[#aaaaaa] mt-0.5 truncate flex items-center gap-2">
+                      <span>${escapeHtml(item.artist || 'YouTube Channel')} • Est. ${formatSize(item.sizeMB)}</span>
+                      ${item.coverArtEmbedded ? '<span class="px-1.5 py-0.5 rounded bg-[#3ea6ff]/15 text-[#7cc4ff] text-[10px] font-semibold">Cover Art</span>' : ''}
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="yt-progress-track">
+                      <div id="prog-bar-${item.uid}" class="yt-progress-bar" style="width:${item.progress.toFixed(0)}%;"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span id="prog-pct-${item.uid}" class="text-xs text-[#f1f1f1] tracking-wide">${item.progress.toFixed(0)}%</span>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-action="toggle-pause" data-uid="${item.uid}" class="yt-btn-secondary text-xs py-1 px-3">
+                          ${item.status === 'paused' ? 'Resume' : 'Pause'}
+                        </button>
+                        <button type="button" data-action="delete-dl" data-uid="${item.uid}" class="yt-btn-secondary text-xs py-1 px-3 text-[#ff6b6b] hover:bg-[#3a1f1f]">Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderCompletedList(items) {
+        if (items.length === 0) {
+          return `
+            <div class="bg-[#181818] border border-[#272727] rounded-2xl p-10 text-center space-y-2">
+              <div class="w-12 h-12 rounded-full bg-[#272727] text-[#aaaaaa] mx-auto flex items-center justify-center">
+                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
+                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+                </svg>
+              </div>
+              <div class="text-base font-semibold uppercase tracking-wide text-[#f1f1f1]">No completed downloads</div>
+              <div class="text-xs text-[#aaaaaa] tracking-wide">Finished files will appear here automatically.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-2.5">
+            ${items.map(item => `
+              <div class="bg-[#181818] border border-[#272727] rounded-xl p-3 flex items-center gap-3 hover:bg-[#212121] transition-colors">
+                <div class="w-24 sm:w-32 shrink-0">
+                  ${makeThumbnailHtml(item, 'w-full aspect-video rounded-lg', 'hqdefault', item.mode !== 'thumbnail')}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider ${item.mode === 'video' ? 'bg-[#ff0000]/20 text-[#ff7676]' : item.mode === 'thumbnail' ? 'bg-[#2ba640]/20 text-[#69db7c]' : 'bg-[#3ea6ff]/15 text-[#7cc4ff]'}">${escapeHtml(item.format)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#272727] text-[#aaaaaa] text-[10px] tracking-wider">${escapeHtml(item.quality)}</span>
+                    ${item.coverArtEmbedded ? '<span class="px-1.5 py-0.5 rounded bg-[#3ea6ff]/15 text-[#7cc4ff] text-[10px] font-semibold">Cover Art</span>' : ''}
+                    <span class="text-[11px] text-[#717171]">${formatSize(item.sizeMB)}</span>
+                  </div>
+                  <h3 class="text-sm font-semibold text-[#f1f1f1] m-0 truncate">${escapeHtml(item.fileName || item.title)}.${escapeHtml(item.format.toLowerCase())}</h3>
+                  <div class="text-xs text-[#aaaaaa] truncate">${escapeHtml(item.artist || 'YouTube Channel')}</div>
+                  <div class="text-[11px] text-[#717171] truncate mt-0.5">Folder: ${escapeHtml(item.targetPath || getFolderLabel(item.mode))}</div>
+                  <div class="text-[11px] text-[#2ba640] mt-0.5 uppercase tracking-wider">Completed</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${item.mode === 'thumbnail' && item.thumbUrl ? `
+                    <button type="button" data-action="save-device" data-uid="${item.uid}" title="Save PNG to device" class="w-9 h-9 rounded-full hover:bg-[#3f3f3f] text-[#f1f1f1] flex items-center justify-center bg-transparent border-0 cursor-pointer">
+                      <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M17 18v1H6v-1h11zm-.5-6.6l-.7-.7-3.8 3.7V4h-1v10.4l-3.8-3.8-.7.7 5 5 5-4.9z"/></svg>
+                    </button>
+                    <a href="${escapeHtml(item.thumbUrl)}" target="_blank" rel="noopener noreferrer" title="Open thumbnail" class="w-9 h-9 rounded-full hover:bg-[#3f3f3f] text-[#f1f1f1] flex items-center justify-center">
+                      <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+                    </a>
+                  ` : `
+                    <button type="button" data-action="simulate-open" data-uid="${item.uid}" title="Preview" class="w-9 h-9 rounded-full hover:bg-[#3f3f3f] text-[#f1f1f1] flex items-center justify-center bg-transparent border-0 cursor-pointer">
+                      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                  `}
+                  <button type="button" data-action="delete-dl" data-uid="${item.uid}" title="Delete" class="w-9 h-9 rounded-full hover:bg-[#3a1f1f] text-[#aaaaaa] hover:text-[#ff6b6b] flex items-center justify-center bg-transparent border-0 cursor-pointer">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderDownloadSheetBody() {
+        const body = document.getElementById('downloadSheetBody');
+        const video = state.activeVideo;
+        if (!body || !video) return;
+
+        const mode = state.draftMode;
+        const audioFormat = state.draftAudioFormat;
+        const audioQualities = AUDIO_QUALITIES_BY_FORMAT[audioFormat] || AUDIO_QUALITIES_BY_FORMAT.MP3;
+        if (!audioQualities.some(q => q.id === state.draftAudioQuality)) {
+          state.draftAudioQuality = audioQualities[0].id;
+        }
+        const estMB = estimateSizeMB(video.durationMin, mode, audioFormat, state.draftVideoQuality, state.draftAudioQuality, state.draftThumbQuality);
+        const thumbQualityObj = THUMB_QUALITIES.find(x => x.id === state.draftThumbQuality) || THUMB_QUALITIES[0];
+        const ext = getCurrentExtension();
+
+        body.innerHTML = `
+          <!-- Video Preview -->
+          <div class="flex flex-col sm:flex-row gap-3 pb-3 border-b border-[#303030]">
+            <div class="w-full sm:w-44 shrink-0">
+              ${makeThumbnailHtml(video, 'w-full aspect-video rounded-xl', mode === 'thumbnail' ? state.draftThumbQuality : 'hqdefault', mode !== 'thumbnail')}
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+              <div class="text-[11px] uppercase tracking-wider text-[#3ea6ff]">Fetched Link</div>
+              <h4 class="text-base font-bold text-[#f1f1f1] m-0 truncate">${escapeHtml(video.title)}</h4>
+              <div class="text-xs text-[#aaaaaa] truncate">${escapeHtml(video.url)}</div>
+            </div>
+          </div>
+
+          <!-- Top-Level Mode Tabs (NO + button; Trim removed; Thumbnail outside directly) -->
+          <div class="grid grid-cols-3 gap-1.5 bg-[#121212] p-1 rounded-xl border border-[#303030]">
+            <button type="button" data-action="set-mode" data-mode="video" class="py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 border-0 cursor-pointer transition-colors ${mode === 'video' ? 'bg-[#272727] text-[#f1f1f1]' : 'bg-transparent text-[#aaaaaa] hover:text-[#f1f1f1]'}">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              <span>Video</span>
+            </button>
+            <button type="button" data-action="set-mode" data-mode="audio" class="py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 border-0 cursor-pointer transition-colors ${mode === 'audio' ? 'bg-[#272727] text-[#f1f1f1]' : 'bg-transparent text-[#aaaaaa] hover:text-[#f1f1f1]'}">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              <span>Audio</span>
+            </button>
+            <button type="button" data-action="set-mode" data-mode="thumbnail" class="py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 border-0 cursor-pointer transition-colors ${mode === 'thumbnail' ? 'bg-[#272727] text-[#f1f1f1]' : 'bg-transparent text-[#aaaaaa] hover:text-[#f1f1f1]'}">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              <span>Thumbnail</span>
+            </button>
+          </div>
+
+          <!-- Rename File Name & Artist -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="fileNameInput" class="block text-[11px] uppercase tracking-wider text-[#aaaaaa] mb-1">File Name</label>
+              <div class="relative flex items-center">
+                <input
+                  id="fileNameInput"
+                  type="text"
+                  value="${escapeHtml(state.draftFileName)}"
+                  placeholder="Enter file name..."
+                  class="yt-field-input pr-12"
+                />
+                <span class="absolute right-3 text-[11px] font-semibold uppercase text-[#717171] pointer-events-none">.${ext}</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="artistNameInput" class="block text-[11px] uppercase tracking-wider text-[#aaaaaa] mb-1">Artist</label>
+              <input
+                id="artistNameInput"
+                type="text"
+                value="${escapeHtml(state.draftArtist)}"
+                placeholder="Enter artist name..."
+                class="yt-field-input"
+              />
+            </div>
+          </div>
+
+          ${mode === 'video' ? `
+            <!-- Format locked to MP4 -->
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#181818] border border-[#303030]">
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wide text-[#f1f1f1]">Format: MP4</div>
+                <div class="text-xs text-[#aaaaaa]">Video downloads are always locked to MP4</div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-[#272727] text-[#f1f1f1] text-xs font-bold tracking-wider">MP4</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#aaaaaa] mb-2">Select Video Quality</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${VIDEO_QUALITIES.map(q => `
+                  <button type="button" data-action="set-video-quality" data-quality="${q.id}" class="yt-option-card ${state.draftVideoQuality === q.id ? 'selected' : ''}">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-sm font-bold text-[#f1f1f1]">${q.label}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#272727] text-[#aaaaaa]">${q.fps}</span>
+                    </div>
+                    <div class="text-xs text-[#aaaaaa] mt-0.5">${q.tag}</div>
+                    <div class="text-[11px] text-[#717171] mt-1">≈ ${formatSize(q.sizePerMinMB * (video.durationMin || 6))}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : mode === 'audio' ? `
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#aaaaaa] mb-2">Select Audio Format</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${AUDIO_FORMATS.map(fmt => `
+                  <button type="button" data-action="set-audio-format" data-format="${fmt}" class="yt-option-card text-center py-3 ${state.draftAudioFormat === fmt ? 'selected' : ''}">
+                    <div class="text-base font-bold text-[#f1f1f1] tracking-wider">${fmt}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${audioFormat === 'MP3' ? `
+              <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#181818] border border-[#303030]">
+                <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-[#3f3f3f] bg-[#0f0f0f]">
+                  <img src="${getThumbnailUrl(video.ytId, 'hqdefault')}" alt="MP3 cover art" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold uppercase tracking-wide text-[#f1f1f1]">Embedded Cover Art</div>
+                  <div class="text-[11px] text-[#aaaaaa]">Video thumbnail will be set automatically as the MP3 cover art</div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-[#2ba640]/20 text-[#69db7c] text-[10px] font-bold uppercase shrink-0">Auto</span>
+              </div>
+            ` : ''}
+
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#aaaaaa] mb-2">Select Audio Quality (${audioFormat})</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${audioQualities.map(q => `
+                  <button type="button" data-action="set-audio-quality" data-quality="${q.id}" class="yt-option-card flex items-center justify-between gap-2 ${state.draftAudioQuality === q.id ? 'selected' : ''}">
+                    <div>
+                      <div class="text-sm font-bold text-[#f1f1f1]">${q.label}</div>
+                      <div class="text-xs text-[#aaaaaa] mt-0.5">${q.tag}</div>
+                    </div>
+                    <span class="text-xs text-[#717171] shrink-0">≈ ${formatSize(q.sizePerMinMB * (video.durationMin || 6))}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <!-- Thumbnail Download locked to PNG -->
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#181818] border border-[#303030]">
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wide text-[#f1f1f1]">Format: PNG</div>
+                <div class="text-xs text-[#aaaaaa]">Thumbnails are automatically saved as PNG</div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-[#272727] text-[#f1f1f1] text-xs font-bold tracking-wider">PNG</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#aaaaaa] mb-2">Select Thumbnail Quality</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${THUMB_QUALITIES.map(tq => `
+                  <button type="button" data-action="set-thumb-quality" data-quality="${tq.id}" class="yt-option-card ${state.draftThumbQuality === tq.id ? 'selected' : ''}">
+                    <div class="text-sm font-bold text-[#f1f1f1]">${tq.label}</div>
+                    <div class="text-xs text-[#aaaaaa] mt-0.5">${tq.tag}</div>
+                    <div class="text-[11px] text-[#717171] mt-1">≈ ${formatSize(tq.estMB)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `}
+
+          <!-- Active Auto-Save Folder for current type -->
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#121212] border border-[#303030]">
+            <div class="flex items-center gap-2 min-w-0">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#ff5a5a] shrink-0" fill="currentColor">
+                <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+              </svg>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-[#717171]">Save Folder (${mode === 'video' ? 'Videos' : mode === 'audio' ? 'Audio' : 'Images'})</div>
+                <div class="text-xs text-[#f1f1f1] truncate">${escapeHtml(getFolderLabel(mode))}</div>
+              </div>
+            </div>
+            <button type="button" data-action="open-folders-from-sheet" class="yt-btn-secondary text-[11px] py-1 px-3 shrink-0">Change</button>
+          </div>
+
+          <!-- Confirm Download -->
+          <div class="pt-3 border-t border-[#303030] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-[#aaaaaa] tracking-wide">
+              Output:
+              <strong class="text-[#f1f1f1]">
+                ${mode === 'video' ? `MP4 • ${state.draftVideoQuality}` : mode === 'audio' ? `${audioFormat} • ${state.draftAudioQuality}` : `PNG • ${thumbQualityObj.label}`}
+              </strong>
+              <span class="mx-1.5 text-[#3f3f3f]">|</span>
+              <span>≈ <strong class="text-[#f1f1f1]">${formatSize(estMB)}</strong></span>
+            </div>
+            <button type="button" data-action="confirm-download" class="yt-btn-primary font-display text-sm py-2.5 px-6 w-full sm:w-auto">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M17 18v1H6v-1h11zm-.5-6.6l-.7-.7-3.8 3.7V4h-1v10.4l-3.8-3.8-.7.7 5 5 5-4.9z"/></svg>
+              <span>${mode === 'thumbnail' ? 'Download Thumbnail' : 'Download'}</span>
+            </button>
+          </div>
+        `;
+
+        bindSheetEvents(body);
+      }
+
+      function renderFoldersModalBody() {
+        const body = document.getElementById('foldersModalBody');
+        if (!body) return;
+        const rows = [
+          { type: 'video', label: 'Videos (MP4)', hint: 'Auto-save folder for video downloads' },
+          { type: 'audio', label: 'Audio (MP3 / WAV / OGG)', hint: 'Auto-save folder for audio downloads' },
+          { type: 'thumbnail', label: 'Images (PNG)', hint: 'Auto-save folder for thumbnails' }
+        ];
+
+        body.innerHTML = `
+          <p class="text-xs text-[#aaaaaa] leading-relaxed m-0">
+            Choose a dedicated folder for each file type. Completed PNG thumbnails save directly into your chosen Images folder on supported browsers (Chrome/Edge desktop).
+          </p>
+          ${rows.map(r => {
+            const linked = Boolean(directoryHandles[r.type]);
+            return `
+              <div class="bg-[#181818] border border-[#303030] rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-semibold text-[#f1f1f1]">${r.label}</div>
+                    <div class="text-[11px] text-[#717171]">${r.hint}</div>
+                  </div>
+                  ${linked ? '<span class="px-2 py-0.5 rounded-full bg-[#2ba640]/20 text-[#69db7c] text-[10px] font-bold uppercase shrink-0">Linked</span>' : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    data-folder-input="${r.type}"
+                    value="${escapeHtml(getFolderLabel(r.type))}"
+                    placeholder="Downloads/YouTube/..."
+                    class="yt-field-input flex-1"
+                  />
+                  <button
+                    type="button"
+                    data-action="pick-folder"
+                    data-type="${r.type}"
+                    class="yt-btn-secondary text-xs py-2 px-3 shrink-0 rounded-lg"
+                  >Choose Folder</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+
+        body.querySelectorAll('[data-action="pick-folder"]').forEach(btn => {
+          btn.addEventListener('click', () => pickFolderFor(btn.dataset.type));
+        });
+        body.querySelectorAll('[data-folder-input]').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const t = inp.dataset.folderInput;
+            state.savePaths[t] = e.target.value.trim() || defaultState.savePaths[t];
+            saveState();
+          });
+        });
+      }
+
+      function openFoldersModal() {
+        renderFoldersModalBody();
+        document.getElementById('foldersModal').classList.remove('hidden');
+      }
+
+      function closeFoldersModal() {
+        document.getElementById('foldersModal').classList.add('hidden');
+        if (state.currentTab === 'downloads') renderView();
+        const sheet = document.getElementById('downloadSheetModal');
+        if (sheet && !sheet.classList.contains('hidden')) renderDownloadSheetBody();
+      }
+
+      function openDownloadSheet(video) {
+        state.activeVideo = video;
+        state.draftFileName = video.title;
+        state.draftArtist = video.artist || 'Unknown Artist';
+        renderDownloadSheetBody();
+        document.getElementById('downloadSheetModal').classList.remove('hidden');
+      }
+
+      function closeDownloadSheet() {
+        document.getElementById('downloadSheetModal').classList.add('hidden');
+      }
+
+      function renderView() {
+        const container = document.getElementById('viewContainer');
+        if (!container) return;
+        container.innerHTML = state.currentTab === 'fetch' ? renderFetchView() : renderDownloadsView();
+        updateNavAndBadges();
+        bindViewEvents();
+      }
+
+      // ============================================================
+      // EVENT BINDING
+      // ============================================================
+      function bindSheetEvents(root) {
+        const fileNameInp = root.querySelector('#fileNameInput');
+        if (fileNameInp) {
+          fileNameInp.addEventListener('input', (e) => {
+            state.draftFileName = e.target.value;
+          });
+        }
+
+        const artistInp = root.querySelector('#artistNameInput');
+        if (artistInp) {
+          artistInp.addEventListener('input', (e) => {
+            state.draftArtist = e.target.value;
+          });
+        }
+
+        root.querySelectorAll('[data-action="set-mode"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftMode = btn.dataset.mode;
+            renderDownloadSheetBody();
+          });
+        });
+
+        root.querySelectorAll('[data-action="set-video-quality"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftVideoQuality = btn.dataset.quality;
+            renderDownloadSheetBody();
+          });
+        });
+
+        root.querySelectorAll('[data-action="set-audio-format"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftAudioFormat = btn.dataset.format;
+            const list = AUDIO_QUALITIES_BY_FORMAT[state.draftAudioFormat] || AUDIO_QUALITIES_BY_FORMAT.MP3;
+            state.draftAudioQuality = list[0].id;
+            renderDownloadSheetBody();
+          });
+        });
+
+        root.querySelectorAll('[data-action="set-audio-quality"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftAudioQuality = btn.dataset.quality;
+            renderDownloadSheetBody();
+          });
+        });
+
+        root.querySelectorAll('[data-action="set-thumb-quality"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftThumbQuality = btn.dataset.quality;
+            renderDownloadSheetBody();
+          });
+        });
+
+        const openFoldersBtn = root.querySelector('[data-action="open-folders-from-sheet"]');
+        if (openFoldersBtn) {
+          openFoldersBtn.addEventListener('click', openFoldersModal);
+        }
+
+        root.querySelectorAll('[data-action="confirm-download"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const q = state.draftMode === 'video' ? state.draftVideoQuality : state.draftAudioQuality;
+            startDownload(
+              state.activeVideo,
+              state.draftMode,
+              q,
+              state.draftAudioFormat,
+              state.draftThumbQuality,
+              state.draftFileName,
+              state.draftArtist
+            );
+            closeDownloadSheet();
+            state.currentTab = 'downloads';
+            state.downloadsSubTab = 'queue';
+            renderView();
+          });
+        });
+      }
+
+      function bindViewEvents() {
+        const container = document.getElementById('viewContainer');
+        if (!container) return;
+
+        // Fetch form (auto-resolves video title -> File Name & channel name -> Artist)
+        const form = document.getElementById('fetchUrlForm');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('mainUrlInput');
+            const val = (inp ? inp.value : '').trim();
+            state.urlInput = val;
+            if (!extractYouTubeId(val)) {
+              showToast('Please enter a valid YouTube URL', 'error');
+              return;
+            }
+            state.isFetching = true;
+            renderView();
+            const video = await fetchVideoMetadata(val);
+            state.isFetching = false;
+            renderView();
+            if (video) {
+              openDownloadSheet(video);
+              if (video.metaResolved) {
+                showToast('Title & artist loaded automatically', 'success');
+              }
+            }
+          });
+        }
+
+        const pasteBtn = document.getElementById('pasteUrlBtn');
+        if (pasteBtn) {
+          pasteBtn.addEventListener('click', async () => {
+            const inp = document.getElementById('mainUrlInput');
+            try {
+              const text = await navigator.clipboard.readText();
+              if (text && inp) {
+                inp.value = text.trim();
+                state.urlInput = inp.value;
+                showToast('Link pasted', 'info');
+                return;
+              }
+            } catch (_) {
+              // Ignore clipboard permission errors
+            }
+            if (inp) inp.focus();
+            showToast('Press Ctrl+V or long-press to paste link', 'info');
+          });
+        }
+
+        // Downloads sub-tabs
+        container.querySelectorAll('[data-action="set-subtab"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.downloadsSubTab = btn.dataset.subtab;
+            renderView();
+          });
+        });
+
+        // Downloads type filter chips (All / Videos / Audio / Images)
+        container.querySelectorAll('[data-action="set-type-filter"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.downloadsTypeFilter = btn.dataset.filter;
+            renderView();
+          });
+        });
+
+        // Open Save Folders modal
+        container.querySelectorAll('[data-action="open-folders"]').forEach(btn => {
+          btn.addEventListener('click', openFoldersModal);
+        });
+
+        // Save PNG to device manually from Completed list
+        container.querySelectorAll('[data-action="save-device"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.downloads.find(d => d.uid === btn.dataset.uid);
+            if (item) saveItemToDevice(item);
+          });
+        });
+
+        // Clear completed
+        container.querySelectorAll('[data-action="clear-completed"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.downloads = state.downloads.filter(d => d.status !== 'completed');
+            saveState();
+            renderView();
+            showToast('Cleared completed downloads', 'info');
+          });
+        });
+
+        // Queue / completed row actions
+        container.querySelectorAll('[data-action="toggle-pause"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.downloads.find(d => d.uid === btn.dataset.uid);
+            if (!item) return;
+            if (item.status === 'downloading') {
+              item.status = 'paused';
+              item.speedLabel = 'Paused';
+            } else if (item.status === 'paused') {
+              item.status = 'downloading';
+              item.speedLabel = 'Resuming...';
+              ensureTicker();
+            }
+            saveState();
+            renderView();
+          });
+        });
+
+        container.querySelectorAll('[data-action="delete-dl"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.downloads = state.downloads.filter(d => d.uid !== btn.dataset.uid);
+            saveState();
+            renderView();
+            showToast('Removed from downloads', 'info');
+          });
+        });
+
+        container.querySelectorAll('[data-action="simulate-open"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.downloads.find(d => d.uid === btn.dataset.uid);
+            if (item) {
+              showToast(`Simulated file ready: ${item.fileName}.${item.format.toLowerCase()}`, 'success');
+            }
+          });
+        });
+      }
+
+      function init() {
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.currentTab = btn.dataset.nav;
+            renderView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        document.getElementById('closeDownloadSheetBtn').addEventListener('click', closeDownloadSheet);
+        document.getElementById('downloadSheetModal').addEventListener('click', (e) => {
+          if (e.target.id === 'downloadSheetModal') closeDownloadSheet();
+        });
+        document.getElementById('closeFoldersModalBtn').addEventListener('click', closeFoldersModal);
+        document.getElementById('foldersModal').addEventListener('click', (e) => {
+          if (e.target.id === 'foldersModal') closeFoldersModal();
+        });
+
+        renderView();
+        ensureTicker();
+
+        // Silently handle incoming shared links (?url=..., ?text=..., ?shared=...)
+        async function handleIncomingSharedLink(rawText) {
+          if (!rawText) return;
+          const urlMatch = String(rawText).match(/https?:\/\/[^\s]+/i);
+          const candidate = urlMatch ? urlMatch[0] : String(rawText).trim();
+          const ytId = extractYouTubeId(candidate);
+          if (!ytId) return;
+          state.currentTab = 'fetch';
+          state.urlInput = candidate;
+          state.isFetching = true;
+          renderView();
+          const video = await fetchVideoMetadata(candidate);
+          state.isFetching = false;
+          renderView();
+          if (video) {
+            openDownloadSheet(video);
+            if (video.metaResolved) {
+              showToast('Title & artist loaded automatically', 'success');
+            }
+          }
+        }
+
+        // Expose hook for Android WebView wrappers
+        window.receiveSharedUrl = handleIncomingSharedLink;
+
+        const params = new URLSearchParams(window.location.search);
+        const incoming = params.get('url') || params.get('text') || params.get('shared') || '';
+        if (incoming) {
+          handleIncomingSharedLink(incoming);
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
